@@ -15,6 +15,9 @@
       </div>
     </header>
 
+    <BlindReplenishPanel v-if="meta.key === 'blind'" />
+    <ParallelReceiptPanel v-else-if="meta.key === 'duplicate'" />
+
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
         <span class="stat-label">{{ item.label }}</span>
@@ -94,7 +97,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 import {
   createEntry,
@@ -103,7 +106,10 @@ import {
   moduleMeta,
   runAction as applyAction,
 } from '@/api/local-service'
+import { DATA_CHANGED_EVENT } from '@/data/local-store'
 import type { EntryRow } from '@/data/types'
+import BlindReplenishPanel from '@/components/BlindReplenishPanel.vue'
+import ParallelReceiptPanel from '@/components/ParallelReceiptPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
@@ -190,5 +196,21 @@ async function reload() {
   }
 }
 
-onMounted(reload)
+// 位置递补面板跨模块写入（blind/duplicate 通用行同步）后刷新本页表格。
+function handleDataChanged() {
+  void reload()
+}
+
+onMounted(() => {
+  void reload()
+  if (typeof window !== 'undefined') {
+    window.addEventListener(DATA_CHANGED_EVENT, handleDataChanged)
+  }
+})
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener(DATA_CHANGED_EVENT, handleDataChanged)
+  }
+})
 </script>

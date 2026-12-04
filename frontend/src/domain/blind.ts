@@ -1,5 +1,10 @@
 import type { EntryRow } from '@/data/types'
 
+// 位置递补回执（空位用尽续办）领域引擎：B7 批次位置暂占 / 候补 / 递补兑现 /
+// 平行样品持回执分样同步 / 幂等重放的完整规则都在 blind-replenish.ts，
+// 这里原样转出，便于通过 domainFor('blind') 统一取用。
+export * from './blind-replenish'
+
 export const MODULE = 'blind'
 export const ENTITY = '盲样'
 export const NAME = '盲样插入'
